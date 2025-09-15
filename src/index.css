@@ -4,26 +4,20 @@
 
 @layer base {
   body {
-    background-color: hsl(210, 36%, 96%);
-    color: hsl(210, 36%, 15%);
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-primary text-white px-6 py-3 rounded-md font-medium hover:opacity-90 transition-opacity duration-200;
+    @apply bg-primary text-white px-6 py-3 rounded-md font-medium hover:opacity-90 transition-opacity;
   }
   
   .btn-secondary {
-    @apply bg-surface text-text-primary border border-text-secondary/20 px-6 py-3 rounded-md font-medium hover:bg-text-secondary/5 transition-colors duration-200;
+    @apply bg-surface border border-gray-300 text-text-primary px-6 py-3 rounded-md font-medium hover:bg-gray-50 transition-colors;
   }
   
   .card {
     @apply bg-surface rounded-lg shadow-card p-6;
-  }
-  
-  .input {
-    @apply w-full px-4 py-3 border border-text-secondary/20 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary;
   }
 }

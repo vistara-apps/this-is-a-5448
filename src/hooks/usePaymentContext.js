@@ -6,7 +6,7 @@ import { withPaymentInterceptor, decodeXPaymentResponse } from "x402-axios";
 export function usePaymentContext() {
   const { data: walletClient, isError, isLoading } = useWalletClient();
 
-  const createSession = useCallback(async () => {
+  const createSession = useCallback(async (amount) => {
     if (!walletClient || !walletClient.account) throw new Error("please connect your wallet");
     if (isError) throw new Error("wallet not connected");
     if (isLoading) throw new Error("wallet is loading");
@@ -19,11 +19,10 @@ export function usePaymentContext() {
     });
     
     const apiClient = withPaymentInterceptor(baseClient, walletClient);
-    const response = await apiClient.post("/api/payment", { amount: "$0.001" });
+    const response = await apiClient.post("/api/payment", { amount: amount || "$0.001" });
     const paymentResponse = response.config.headers["X-PAYMENT"];
     
     if (!paymentResponse) throw new Error("payment response is absent");
-    
     const decoded = decodeXPaymentResponse(paymentResponse);
     console.log(`decoded payment response: ${JSON.stringify(decoded)}`);
     

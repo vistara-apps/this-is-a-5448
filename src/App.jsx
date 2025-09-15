@@ -1,103 +1,62 @@
-import { useState, useEffect } from 'react'
-import { AppShell } from './components/AppShell'
-import { Dashboard } from './components/Dashboard'
-import { DataVault } from './components/DataVault'
-import { Marketplace } from './components/Marketplace'
-import { Earnings } from './components/Earnings'
-import { Onboarding } from './components/Onboarding'
+import React from 'react';
+import { AppProvider, useAppContext } from './context/AppContext';
+import { AppShell } from './components/AppShell';
+import { Onboarding } from './pages/Onboarding';
+import { Dashboard } from './pages/Dashboard';
+import { DataManagement } from './pages/DataManagement';
+import { Marketplace } from './pages/Marketplace';
+import { Earnings } from './pages/Earnings';
 
-function App() {
-  const [currentView, setCurrentView] = useState('onboarding')
-  const [user, setUser] = useState(null)
-  const [userData, setUserData] = useState([])
-  const [transactions, setTransactions] = useState([])
+function AppContent() {
+  const { state } = useAppContext();
 
-  // Check if user has completed onboarding
-  useEffect(() => {
-    const savedUser = localStorage.getItem('byteplus-user')
-    if (savedUser) {
-      setUser(JSON.parse(savedUser))
-      setCurrentView('dashboard')
+  // Show onboarding if user hasn't completed it
+  if (!state.user.isOnboarded) {
+    return <Onboarding />;
+  }
+
+  const renderCurrentView = () => {
+    switch (state.currentView) {
+      case 'dashboard':
+        return <Dashboard />;
+      case 'data':
+        return <DataManagement />;
+      case 'marketplace':
+        return <Marketplace />;
+      case 'earnings':
+        return <Earnings />;
+      case 'privacy':
+        return (
+          <div className="text-center py-12">
+            <h2 className="text-xl font-semibold text-text-primary mb-4">Privacy Settings</h2>
+            <p className="text-text-secondary">Privacy controls coming soon...</p>
+          </div>
+        );
+      case 'settings':
+        return (
+          <div className="text-center py-12">
+            <h2 className="text-xl font-semibold text-text-primary mb-4">Settings</h2>
+            <p className="text-text-secondary">Account settings coming soon...</p>
+          </div>
+        );
+      default:
+        return <Dashboard />;
     }
-  }, [])
-
-  const handleUserCreated = (newUser) => {
-    setUser(newUser)
-    localStorage.setItem('byteplus-user', JSON.stringify(newUser))
-    setCurrentView('dashboard')
-  }
-
-  const addDataPoint = (dataPoint) => {
-    const newDataPoint = {
-      ...dataPoint,
-      dataPointId: Date.now().toString(),
-      userId: user?.userId,
-      permissionLevel: 'private',
-      sharedWith: [],
-      sharedUntil: null
-    }
-    setUserData(prev => [...prev, newDataPoint])
-  }
-
-  const updateDataPermission = (dataPointId, updates) => {
-    setUserData(prev => 
-      prev.map(item => 
-        item.dataPointId === dataPointId 
-          ? { ...item, ...updates }
-          : item
-      )
-    )
-  }
-
-  const addTransaction = (transaction) => {
-    const newTransaction = {
-      ...transaction,
-      transactionId: Date.now().toString(),
-      userId: user?.userId,
-      transactionDate: new Date().toISOString(),
-      status: 'completed'
-    }
-    setTransactions(prev => [...prev, newTransaction])
-  }
-
-  if (currentView === 'onboarding') {
-    return <Onboarding onUserCreated={handleUserCreated} />
-  }
+  };
 
   return (
-    <AppShell 
-      currentView={currentView} 
-      onNavigate={setCurrentView}
-      user={user}
-    >
-      {currentView === 'dashboard' && (
-        <Dashboard 
-          user={user}
-          userData={userData}
-          transactions={transactions}
-        />
-      )}
-      {currentView === 'datavault' && (
-        <DataVault 
-          userData={userData}
-          onAddData={addDataPoint}
-          onUpdatePermission={updateDataPermission}
-        />
-      )}
-      {currentView === 'marketplace' && (
-        <Marketplace 
-          userData={userData}
-          onTransaction={addTransaction}
-        />
-      )}
-      {currentView === 'earnings' && (
-        <Earnings 
-          transactions={transactions}
-          user={user}
-        />
-      )}
+    <AppShell>
+      {renderCurrentView()}
     </AppShell>
-  )
+  );
 }
 
-export default App
+function App() {
+  return (
+    <AppProvider>
+      <AppContent />
+    </AppProvider>
+  );
+}
+
+export default App;
